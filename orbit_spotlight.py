@@ -612,7 +612,44 @@ class ResultRow(QFrame):
         if self.result.get("type") == "folder" and ANTIGRAVITY_EXE:
             self._add_antigravity_button(layout)
 
+        # Botão "Copiar caminho" — arquivos e pastas
+        if self.result.get("type") in ("file", "folder") and self.result.get("path"):
+            self._add_copy_button(layout)
+
         self._update_bg()
+
+    def _add_copy_button(self, layout):
+        btn = QPushButton("📋")
+        btn.setFixedSize(30, 30)
+        btn.setCursor(Qt.PointingHandCursor)
+        btn.setToolTip("Copiar caminho")
+        btn.setFocusPolicy(Qt.NoFocus)
+        btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(255, 255, 255, 0.04);
+                border: 1px solid #2c2c2c;
+                border-radius: 7px;
+                color: #cfcfcf;
+                font-size: 13px;
+            }
+            QPushButton:hover {
+                background-color: rgba(255, 255, 255, 0.10);
+                border: 1px solid #3d6da8;
+            }
+            QPushButton:pressed {
+                background-color: rgba(255, 255, 255, 0.16);
+            }
+        """)
+
+        def copy():
+            path = os.path.normpath(self.result["path"])
+            QApplication.clipboard().setText(path)
+            log.info("copy_path: %s", path)
+            btn.setText("✓")
+            QTimer.singleShot(1200, lambda: btn.setText("📋"))
+
+        btn.clicked.connect(copy)
+        layout.addWidget(btn)
 
     def _add_antigravity_button(self, layout):
         btn = QPushButton()
